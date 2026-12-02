@@ -1,0 +1,20 @@
+{
+	"id": "bases-gantt-roadmap",
+	"name": "Bases Gantt Roadmap",
+	"version": "1.0.0",
+	"changes": [],
+	"tip": "Run Open Gantt roadmap workbench from the command palette to inspect date bars, milestone diamonds, dependency conflicts, and the critical path.",
+	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Gantt Roadmap is part of the NoteMods collection of focused local-first tools. Thank you for trying it in your vault.",
+	"related": [
+		{
+			"id": "bases-kanban-board",
+			"name": "Bases Kanban Board",
+			"blurb": "Native Kanban board view over Bases files and note frontmatter with drag-and-drop status columns and WIP limits."
+		},
+		{
+			"id": "bases-chart-dashboard",
+			"name": "Bases Chart Dashboard",
+			"blurb": "Render live local SVG KPI cards, sparklines, bar charts, and sprint burndown charts from Bases views."
+		}
+	]
+}

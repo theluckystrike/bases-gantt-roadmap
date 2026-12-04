@@ -5,7 +5,7 @@ import type { Setting, SettingDefinition } from 'obsidian';
 export const PRO_VALUE_HEADLINE = '1 payment unlocks Pro in 170+ NoteMods plugins';
 export const PRO_VALUE_CTA_TEXT = 'Unlock Pro';
 export const PRO_VALUE_PRICE_LOCK =
-	'150 licenses sold ($15 founding tier closed). Current price is $29 once (next tier $49, then $79).';
+	'150 licenses sold ($29 founding tier closed). Current price is $29 once (next tier $49, then $79).';
 export const PRO_SPONSOR_CHECKOUT_URL = 'https://github.com/sponsors/theluckystrike?frequency=one-time&amount=29';
 export const PRO_BRAT_CTA_TEXT = 'Install 64 new Agentic & Bases plugins via BRAT';
 export const PRO_BRAT_INSTALL_URL = 'https://notemods.com/install-now/';

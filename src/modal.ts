@@ -98,6 +98,13 @@ export function renderGanttRoadmapElement(
 		}
 
 		if (onShiftItem) {
+			const shiftBackBtn = row.createEl('button', {
+				text: '-1d',
+				cls: 'bgr-shift-btn',
+				attr: { type: 'button', title: 'Shift task back 1 day' },
+			});
+			shiftBackBtn.addEventListener('click', () => onShiftItem(item.id, -1));
+
 			const shiftBtn = row.createEl('button', {
 				text: '+1d',
 				cls: 'bgr-shift-btn',
@@ -164,6 +171,16 @@ export class BasesGanttRoadmapModal extends Modal {
 		});
 		folderInput.addEventListener('change', () => {
 			this.scopeFolder = folderInput.value.trim();
+			this.refresh();
+		});
+
+		const critBtn = controls.createEl('button', {
+			text: this.highlightCriticalPath ? 'Critical path on' : 'Critical path off',
+			attr: { type: 'button' },
+		});
+		critBtn.addEventListener('click', () => {
+			this.highlightCriticalPath = !this.highlightCriticalPath;
+			critBtn.setText(this.highlightCriticalPath ? 'Critical path on' : 'Critical path off');
 			this.refresh();
 		});
 

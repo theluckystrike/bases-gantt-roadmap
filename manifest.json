@@ -1,7 +1,7 @@
 {
   "id": "bases-gantt-roadmap",
   "name": "Bases Gantt Roadmap",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minAppVersion": "1.13.4",
   "description": "Interactive Gantt chart and milestone roadmap view over Bases files and note frontmatter with dependency links, critical path highlight, and multi-project rollups.",
   "author": "Michael Lip",

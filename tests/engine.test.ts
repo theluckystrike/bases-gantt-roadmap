@@ -379,4 +379,46 @@ progressProperty: pct
 		expect(report.edges[0]?.fromId).toBe('Step1');
 		expect(report.edges[0]?.toId).toBe('Step2');
 	});
+
+	it('parses Date objects, section-anchor wikilinks, decimal string progress, and negative day shifts', () => {
+		const dateDay = parseIsoDateToDay(new Date('2026-12-01T14:30:00Z'));
+		expect(dayToIsoDate(dateDay ?? 0)).toBe('2026-12-01');
+		expect(parseIsoDateToDay(new Date('invalid'))).toBeNull();
+
+		const recs: GanttNoteRecord[] = [
+			{
+				path: 'Projects/PhaseA.md',
+				basename: 'PhaseA',
+				folder: 'Projects',
+				tags: [],
+				properties: {
+					start: new Date('2026-12-02T00:00:00Z'),
+					end: new Date('2026-12-04T00:00:00Z'),
+					progress: '0.5',
+				},
+			},
+			{
+				path: 'Projects/PhaseB.md',
+				basename: 'PhaseB',
+				folder: 'Projects',
+				tags: [],
+				properties: {
+					start: '2026-12-05',
+					end: '2026-12-07',
+					progress: '80 %',
+					depends_on: ['[[Projects/PhaseA#Deliverables|Phase A]]'],
+				},
+			},
+		];
+
+		const report = buildGanttRoadmap({ records: recs, isPro: true });
+		expect(report.items[0]?.progress).toBe(50);
+		expect(report.items[1]?.progress).toBe(80);
+		expect(report.edges.length).toBe(1);
+		expect(report.edges[0]?.fromId).toBe('PhaseA');
+		expect(report.edges[0]?.toId).toBe('PhaseB');
+
+		const backShift = planDependencyDateShift(report, 'PhaseA', -1, true);
+		expect(backShift.patches.map((p) => p.newStart)).toEqual(['2026-12-01', '2026-12-04']);
+	});
 });

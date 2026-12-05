@@ -120,6 +120,10 @@ export interface GanttDateShiftPlan {
 }
 
 export function parseIsoDateToDay(raw: unknown): number | null {
+	if (raw instanceof Date && Number.isFinite(raw.getTime())) {
+		const utc = Date.UTC(raw.getUTCFullYear(), raw.getUTCMonth(), raw.getUTCDate());
+		return Math.floor(utc / DAY_MS);
+	}
 	if (typeof raw === 'number' && Number.isFinite(raw)) {
 		return Math.floor(raw);
 	}
@@ -202,6 +206,8 @@ function normalizeLinkToken(raw: string): string {
 	}
 	const pipeIdx = s.indexOf('|');
 	if (pipeIdx >= 0) s = s.slice(0, pipeIdx);
+	const hashIdx = s.indexOf('#');
+	if (hashIdx >= 0) s = s.slice(0, hashIdx);
 	const slashIdx = s.lastIndexOf('/');
 	if (slashIdx >= 0) s = s.slice(slashIdx + 1);
 	if (s.toLowerCase().endsWith('.md')) s = s.slice(0, -3);
@@ -229,10 +235,14 @@ function parseProgress(raw: unknown): number {
 		return Math.max(0, Math.min(100, scaled));
 	}
 	if (typeof raw === 'string') {
-		const cleaned = raw.trim().replace(/%$/, '');
+		const trimmed = raw.trim();
+		const hasPercent = trimmed.endsWith('%');
+		const cleaned = hasPercent ? trimmed.slice(0, -1).trim() : trimmed;
+		if (!cleaned) return 0;
 		const num = Number(cleaned);
 		if (Number.isFinite(num)) {
-			return Math.max(0, Math.min(100, Math.round(num)));
+			const scaled = !hasPercent && num > 0 && num <= 1 ? Math.round(num * 100) : Math.round(num);
+			return Math.max(0, Math.min(100, scaled));
 		}
 	}
 	return 0;
@@ -506,8 +516,9 @@ export function buildGanttRoadmap(input: GanttRoadmapInput): GanttRoadmapReport 
 		if ((inDegree.get(it.id) ?? 0) === 0) queue.push(it.id);
 	}
 	const topo: string[] = [];
-	while (queue.length > 0) {
-		const cur = queue.shift();
+	let qHead = 0;
+	while (qHead < queue.length) {
+		const cur = queue[qHead++];
 		if (!cur) break;
 		topo.push(cur);
 		for (const nxt of succs.get(cur) ?? []) {
@@ -578,8 +589,18 @@ export function buildGanttRoadmap(input: GanttRoadmapInput): GanttRoadmapReport 
 
 	const criticalPathIds = topo.filter((id) => byId.get(id)?.isCritical);
 
-	const minDay = rawItems.length > 0 ? Math.min(...rawItems.map((i) => i.startDay)) : 0;
-	const maxDay = rawItems.length > 0 ? Math.max(...rawItems.map((i) => i.endDay)) : 0;
+	let minDay = 0;
+	let maxDay = 0;
+	if (rawItems.length > 0) {
+		minDay = rawItems[0]?.startDay ?? 0;
+		maxDay = rawItems[0]?.endDay ?? 0;
+		for (let i = 1; i < rawItems.length; i++) {
+			const it = rawItems[i];
+			if (!it) continue;
+			if (it.startDay < minDay) minDay = it.startDay;
+			if (it.endDay > maxDay) maxDay = it.endDay;
+		}
+	}
 	const totalSpanDays = rawItems.length > 0 ? maxDay - minDay + 1 : 0;
 	const milestoneCount = rawItems.filter((i) => i.isMilestone).length;
 	const avgProgress =
@@ -596,8 +617,14 @@ export function buildGanttRoadmap(input: GanttRoadmapInput): GanttRoadmapReport 
 			grouped.set(it.project, list);
 		}
 		for (const [project, list] of [...grouped.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
-			const pMin = Math.min(...list.map((i) => i.startDay));
-			const pMax = Math.max(...list.map((i) => i.endDay));
+			let pMin = list[0]?.startDay ?? 0;
+			let pMax = list[0]?.endDay ?? 0;
+			for (let i = 1; i < list.length; i++) {
+				const it = list[i];
+				if (!it) continue;
+				if (it.startDay < pMin) pMin = it.startDay;
+				if (it.endDay > pMax) pMax = it.endDay;
+			}
 			projectRollups.push({
 				project,
 				itemCount: list.length,
@@ -689,8 +716,9 @@ export function planDependencyDateShift(
 	const visited = new Set<string>([itemId]);
 	const queue: string[] = [itemId];
 	const ordered: string[] = [];
-	while (queue.length > 0) {
-		const cur = queue.shift();
+	let qHead = 0;
+	while (qHead < queue.length) {
+		const cur = queue[qHead++];
 		if (!cur) break;
 		ordered.push(cur);
 		for (const nxt of succs.get(cur) ?? []) {

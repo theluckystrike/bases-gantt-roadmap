@@ -168,3 +168,10 @@
 	color: var(--text-muted);
 	font-style: italic;
 }
+
+.bgr-row:focus-visible,
+.bgr-task-link:focus-visible {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: 2px;
+	border-radius: var(--radius-s);
+}

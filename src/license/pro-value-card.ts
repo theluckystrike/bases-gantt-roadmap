@@ -2,7 +2,7 @@
 // Renders plain-English catalog value copy, price-lock notice, and measured /pro/go + BRAT links with zero external assets.
 import type { Setting, SettingDefinition } from 'obsidian';
 
-export const PRO_VALUE_HEADLINE = '1 payment unlocks Pro in 170+ NoteMods plugins';
+export const PRO_VALUE_HEADLINE = '1 payment unlocks Pro in 278+ NoteMods plugins';
 export const PRO_VALUE_CTA_TEXT = 'Unlock Pro';
 export const PRO_VALUE_PRICE_LOCK =
 	'150 licenses sold ($29 founding tier closed). Current price is $29 once (next tier $49, then $79).';

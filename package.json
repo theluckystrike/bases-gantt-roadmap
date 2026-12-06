@@ -1,6 +1,6 @@
 {
   "name": "bases-gantt-roadmap",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Interactive Gantt chart and milestone roadmap view over Bases files and note frontmatter with dependency links, critical path highlight, and multi-project rollups.",
   "main": "main.js",

@@ -141,13 +141,18 @@ export default class BasesGanttRoadmapPlugin extends Plugin {
 		resetPro();
 		this.pro = null;
 		this.hello = null;
+		this.settingTab = null;
 	}
 
 	async openRoadmapModal(): Promise<void> {
 		let baseYaml = '';
 		const active = this.app.workspace.getActiveFile();
 		if (active && active.extension === 'base') {
-			baseYaml = await this.app.vault.cachedRead(active);
+			try {
+				baseYaml = await this.app.vault.cachedRead(active);
+			} catch {
+				new Notice('Could not read the active .base file. Opening roadmap with default settings.');
+			}
 		}
 		new BasesGanttRoadmapModal(this.app, this, baseYaml).open();
 	}
@@ -206,9 +211,15 @@ export default class BasesGanttRoadmapPlugin extends Plugin {
 	}
 
 	async copyRoadmapMarkdown(report: GanttRoadmapReport): Promise<void> {
-		if (navigator.clipboard?.writeText) {
+		if (!navigator.clipboard?.writeText) {
+			new Notice('Clipboard access is unavailable in this environment.');
+			return;
+		}
+		try {
 			await navigator.clipboard.writeText(report.markdownContent);
 			new Notice(`Copied Gantt roadmap (${report.scannedItems} items) to clipboard.`);
+		} catch {
+			new Notice('Could not copy Gantt roadmap to clipboard.');
 		}
 	}
 
@@ -249,9 +260,14 @@ export default class BasesGanttRoadmapPlugin extends Plugin {
 			proNotice(CASCADE_PRO_LEAD);
 		}
 		let updated = 0;
+		let skipped = 0;
 		for (const patch of plan.patches) {
 			const file = this.app.vault.getAbstractFileByPath(patch.path);
-			if (file instanceof TFile) {
+			if (!(file instanceof TFile)) {
+				skipped += 1;
+				continue;
+			}
+			try {
 				const raw = await this.app.vault.read(file);
 				const next = applyFrontmatterDatePatch(
 					raw,
@@ -262,10 +278,16 @@ export default class BasesGanttRoadmapPlugin extends Plugin {
 				);
 				await this.app.vault.modify(file, next);
 				updated += 1;
+			} catch {
+				skipped += 1;
 			}
 		}
-		if (updated > 0) {
+		if (updated > 0 && skipped > 0) {
+			new Notice(`Updated dates on ${updated} note(s) (${skipped} skipped).`);
+		} else if (updated > 0) {
 			new Notice(`Updated dates on ${updated} note(s).`);
+		} else if (skipped > 0) {
+			new Notice('Could not update dates on the selected note.');
 		}
 		return updated;
 	}

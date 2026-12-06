@@ -1,11 +1,10 @@
 {
 	"id": "bases-gantt-roadmap",
 	"name": "Bases Gantt Roadmap",
-	"version": "1.1.0",
+	"version": "1.1.1",
 	"changes": [
-		"Added -1d shift controls and a critical-path highlight toggle in the Gantt workbench modal.",
-		"Supported YAML Date objects, section-anchor wikilink dependencies, and decimal string progress values.",
-		"Optimized topological sort and timeline min-max passes for large Pro roadmaps."
+		"Added live task filtering and Alt+ArrowLeft/Alt+ArrowRight keyboard date shifting in the Gantt workbench.",
+		"Added ARIA landmarks, progressbar roles, polite status announcements, and defensive file-read and clipboard guards."
 	],
 	"tip": "Run Open Gantt roadmap workbench from the command palette to inspect date bars, milestone diamonds, dependency conflicts, and the critical path.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Bases Gantt Roadmap is part of the NoteMods collection of focused local-first tools. Thank you for trying it in your vault.",
